@@ -1,0 +1,95 @@
+name: GlobalStock Radar Auto Briefing & Pages Deploy
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    # Runs every Monday at 00:00 UTC (08:00 Beijing Time) & 1st of each month
+    - cron: "0 0 * * 1"
+    - cron: "0 0 1 * *"
+  workflow_dispatch:
+    inputs:
+      send_webhook:
+        description: "Send briefing to Feishu/Webhook?"
+        required: false
+        default: "true"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -e .
+
+      - name: Run GlobalStock Radar (live market data)
+        env:
+          RADAR_WEBHOOK_URL: ${{ secrets.RADAR_WEBHOOK_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          SEND_WEBHOOK: ${{ github.event.inputs.send_webhook }}
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/dashboard.html
+        run: |
+          SHOULD_NOTIFY="false"
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            SHOULD_NOTIFY="true"
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$SEND_WEBHOOK" != "false" ]; then
+            SHOULD_NOTIFY="true"
+          fi
+
+          if [ "$SHOULD_NOTIFY" = "true" ] && [ -n "$RADAR_WEBHOOK_URL" ]; then
+            global-stock run --output-dir output --webhook "$RADAR_WEBHOOK_URL" --dashboard-url "$PAGES_URL"
+          else
+            global-stock run --output-dir output
+          fi
+
+      - name: Assemble GitHub Pages site
+        run: |
+          mkdir -p _site
+          cp web/index.html _site/index.html
+          cp output/dashboard.html _site/dashboard.html
+          cp output/latest_signal.json _site/latest_signal.json
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Upload report artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: global-stock-radar-report
+          path: |
+            output/dashboard.html
+            output/briefing.md
+            output/latest_signal.json
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build-and-notify
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
