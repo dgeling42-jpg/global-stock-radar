@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>GlobalStock Radar — 每月只花 5 分钟，用量化纪律守护家庭全球资产</title>
+<title>GlobalStock Radar — Quantitative ETF Backtesting & Portfolio Analytics Software</title>
 <style>
   :root {
     --bg: #070b16;
@@ -21,21 +21,25 @@
     color: var(--text); line-height: 1.6;
   }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; gap: 12px; flex-wrap: wrap; }
   .logo { font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }
   .logo span { color: var(--accent); }
+  .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; }
+  .nav-links a:hover { color: var(--text); }
   .nav-cta {
-    text-decoration: none; color: #06101f; background: var(--accent); font-weight: 700;
+    text-decoration: none; color: #06101f !important; background: var(--accent); font-weight: 700;
     padding: 9px 18px; border-radius: 999px; font-size: 14px;
   }
-  .hero { text-align: center; padding: 64px 0 48px; }
+  .hero { text-align: center; padding: 56px 0 42px; }
   .pill {
     display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 13px;
     background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
     margin-bottom: 18px;
   }
-  h1 { font-size: clamp(30px, 5vw, 50px); line-height: 1.15; margin: 0 0 18px; letter-spacing: -0.03em; }
-  .lead { max-width: 680px; margin: 0 auto 32px; color: var(--muted); font-size: 17px; }
+  h1 { font-size: clamp(28px, 4.6vw, 46px); line-height: 1.18; margin: 0 0 16px; letter-spacing: -0.03em; }
+  .sub-zh { font-size: clamp(16px, 2.2vw, 21px); color: #cbd5e1; margin: 0 0 18px; font-weight: 500; }
+  .lead { max-width: 720px; margin: 0 auto 30px; color: var(--muted); font-size: 16px; }
   .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
   .btn-primary {
     text-decoration: none; background: linear-gradient(135deg, #38bdf8, #34d399); color: #05101e;
@@ -45,111 +49,133 @@
     text-decoration: none; border: 1px solid #334155; color: var(--text);
     font-weight: 600; padding: 14px 26px; border-radius: 12px; font-size: 15px;
   }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 44px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 40px 0; }
   .card { background: rgba(16, 23, 43, 0.9); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
-  .card h3 { margin: 0 0 10px; font-size: 18px; }
+  .card h3 { margin: 0 0 10px; font-size: 17px; }
   .card p { margin: 0; color: var(--muted); font-size: 14px; }
-  .pricing { padding: 36px 0 64px; }
+  .pricing { padding: 32px 0 56px; }
   .pricing h2 { text-align: center; font-size: 30px; margin-bottom: 10px; }
   .pricing-sub { text-align: center; color: var(--muted); margin-bottom: 32px; }
   .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
   .price-card { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
   .price-card.featured { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25); }
   .tag { position: absolute; top: 18px; right: 18px; background: rgba(52, 211, 153, 0.16); color: var(--green); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-  .price { font-size: 40px; font-weight: 800; margin: 14px 0 6px; }
-  .price span { font-size: 15px; font-weight: 500; color: var(--muted); }
+  .price { font-size: 38px; font-weight: 800; margin: 14px 0 6px; }
+  .price span { font-size: 14px; font-weight: 500; color: var(--muted); }
   ul.feat { list-style: none; padding: 0; margin: 20px 0 26px; font-size: 14px; color: #cbd5e1; }
   ul.feat li { padding: 7px 0; border-bottom: 1px solid rgba(30, 41, 59, 0.6); }
   ul.feat li::before { content: "✓ "; color: var(--green); font-weight: 700; }
   .full-btn { display: block; text-align: center; width: 100%; }
+  .notice-box {
+    background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 22px; margin: 16px 0 36px; font-size: 13px; color: var(--muted);
+  }
   footer { border-top: 1px solid var(--border); padding: 28px 0 44px; text-align: center; color: var(--muted); font-size: 13px; }
+  .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin-bottom: 12px; }
+  .footer-links a { color: #cbd5e1; text-decoration: none; }
+  .footer-links a:hover { color: var(--accent); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav>
     <div class="logo">GlobalStock<span>Radar</span></div>
-    <a class="nav-cta" href="#pricing">订阅月度雷达</a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="./dashboard.html">Live Demo</a>
+      <a href="mailto:dgeling42@gmail.com">Support</a>
+      <a class="nav-cta" href="#pricing">Get Started</a>
+    </div>
   </nav>
 
   <section class="hero">
-    <div class="pill">开源可审计引擎 · 无黑盒 · 无未来函数 · 每月仅调仓 1 次</div>
-    <h1>不用每天盯盘，<br/>用全球双动量雷达守护家庭资产</h1>
+    <div class="pill">Open-Core Python Analytics · Historical Backtesting · Automated Market Data Dashboards</div>
+    <h1>Quantitative Global ETF Backtesting<br/>&amp; Portfolio Analytics Software</h1>
+    <p class="sub-zh">全球 ETF 历史回测、多资产波动率分析与自动化数据看板工具</p>
     <p class="lead">
-      覆盖美股 (SPY/QQQ)、发达市场 (VEA)、新兴市场 (EEM)、黄金 (GLD)、美债 (TLT) 与短债现金安全垫 (SHY)。
-      每周自动扫描全球趋势、极端行情自动切换避险，把复杂量化规则变成连家人都能直接看懂的执行清单。
+      GlobalStock Radar is a transparent, open-core Python software tool and scheduled analytics service covering major global ETFs (SPY, QQQ, VEA, EEM, GLD, TLT, SHY). Run reproducible historical backtests, inspect drawdown and Sharpe ratios, and receive automated weekly/monthly HTML analytics dashboards.
     </p>
     <div class="cta-row">
-      <a class="btn-primary" href="#pricing">立即订阅 ($9/月起)</a>
-      <a class="btn-secondary" href="./dashboard.html">查看交互式实盘看板 Demo</a>
+      <a class="btn-primary" href="#pricing">View Plans ($9/mo)</a>
+      <a class="btn-secondary" href="./dashboard.html">Explore Interactive Dashboard Demo</a>
     </div>
   </section>
 
-  <section class="grid-3">
+  <section class="grid-3" id="features">
     <div class="card">
-      <h3>🛡️ 极端行情自动避险</h3>
-      <p>结合 3/6/12 个月复合动量与 200 日均线双过滤，当全球股债同步承压时，自动将仓位切入短债类现金 (SHY)，大幅收窄最大回撤。</p>
+      <h3>📊 Reproducible Backtesting Engine</h3>
+      <p>Zero-lookahead monthly backtesting with configurable transaction costs, comparing Dual Momentum, Inverse-Volatility Risk Parity, and Classic 60/40 benchmarks side by side.</p>
     </div>
     <div class="card">
-      <h3>📊 透明可复现，绝不画饼</h3>
-      <p>回测严格遵循无未来函数原则并扣除双边交易成本，同时附带完整 Python 源码，你可以在自己电脑上 100% 复现每一条信号。</p>
+      <h3>🌐 Multi-Asset Trend &amp; Risk Analytics</h3>
+      <p>Computes 1M/3M/6M/12M trailing returns, 60-day realized volatility, 200-day moving average status, Sortino/Calmar ratios, and monthly return heatmaps in a single self-contained HTML report.</p>
     </div>
     <div class="card">
-      <h3>📬 全自动推送，睡后运行</h3>
-      <p>支持每月/每周自动推送 Markdown 简报与交互式 HTML 看板到邮箱、飞书或 Telegram，每月只需核对 5 分钟，把精力留给工作和家人。</p>
+      <h3>📬 Automated Delivery &amp; Webhooks</h3>
+      <p>Scheduled weekly and monthly analytics digests delivered via email or private webhooks (Feishu / Slack / Discord / Telegram), plus full CLI source code for self-hosting.</p>
     </div>
   </section>
 
   <section class="pricing" id="pricing">
-    <h2>简单透明的按月订阅</h2>
-    <p class="pricing-sub">随时可取消 · 少踩一次大回撤，就能省回多年订阅费</p>
+    <h2>Simple, Transparent Monthly Pricing</h2>
+    <p class="pricing-sub">Cancel anytime · 14-day refund policy · Instant digital delivery via email &amp; GitHub</p>
     <div class="price-grid">
       <div class="price-card">
-        <h3>Open Core 免费版</h3>
-        <div class="price">$0<span> / 月</span></div>
-        <p style="color:var(--muted);font-size:14px;">适合喜欢自己动手跑脚本的开发者</p>
+        <h3>Open Core (Free)</h3>
+        <div class="price">$0<span> / month</span></div>
+        <p style="color:var(--muted);font-size:14px;">Self-hosted open-source CLI for developers</p>
         <ul class="feat">
-          <li>开源 CLI 核心引擎 (Python)</li>
-          <li>7 只核心全球 ETF 回测与对比</li>
-          <li>本地生成交互式 HTML 看板</li>
-          <li>GitHub Actions 自动定时工作流模板</li>
+          <li>Open-source Python backtesting CLI</li>
+          <li>7 core global ETF analytics &amp; benchmarks</li>
+          <li>Local interactive HTML report generator</li>
+          <li>GitHub Actions workflow template</li>
         </ul>
-        <a class="btn-secondary full-btn" href="https://github.com/dgeling42-jpg/global-stock-radar">前往 GitHub 免费使用</a>
+        <a class="btn-secondary full-btn" href="https://github.com/dgeling42-jpg/global-stock-radar">Use Free on GitHub</a>
       </div>
 
       <div class="price-card featured">
-        <span class="tag">最受欢迎</span>
-        <h3>Radar Starter 月度会员</h3>
-        <div class="price">$9<span> / 月 (约 ¥68/月)</span></div>
-        <p style="color:var(--muted);font-size:14px;">适合忙碌上班族与家庭资产主理人</p>
+        <span class="tag">Most Popular</span>
+        <h3>Radar Starter</h3>
+        <div class="price">$9<span> / month</span></div>
+        <p style="color:var(--muted);font-size:14px;">Automated weekly &amp; monthly analytics reports</p>
         <ul class="feat">
-          <li>每周一 + 每月 1 号准时推送全球动量雷达</li>
-          <li>附带「家人一看就懂」当月仓位执行清单</li>
-          <li>市场体制切换即时预警（进攻/均衡/避险）</li>
-          <li>完整源码与未来新策略版本持续更新</li>
+          <li>Scheduled weekly &amp; monthly HTML analytics dashboards</li>
+          <li>Automated volatility &amp; trend regime summaries</li>
+          <li>Interactive portfolio sizing calculator in every report</li>
+          <li>Continuous software updates &amp; email support</li>
         </ul>
-        <!-- 替换为你的 LemonSqueezy / Gumroad / Substack / 爱发电 订阅链接 -->
-        <a class="btn-primary full-btn" href="https://YOUR_CHECKOUT_LINK_STARTER">订阅 Starter ($9/月)</a>
+        <a class="btn-primary full-btn" href="mailto:dgeling42@gmail.com?subject=GlobalStock%20Radar%20Starter%20Subscription">Subscribe Starter ($9/mo)</a>
       </div>
 
       <div class="price-card">
-        <h3>Radar Pro 专业版</h3>
-        <div class="price">$29<span> / 月 (约 ¥199/月)</span></div>
-        <p style="color:var(--muted);font-size:14px;">适合多账户配置、定制标的与高净值家庭</p>
+        <h3>Radar Pro</h3>
+        <div class="price">$29<span> / month</span></div>
+        <p style="color:var(--muted);font-size:14px;">Custom ETF universes &amp; private webhook automation</p>
         <ul class="feat">
-          <li>包含 Starter 全部权益</li>
-          <li>支持美股/港股/A股 ETF 与红利资产池定制</li>
-          <li>专属飞书 / Telegram / Webhook 私有推送</li>
-          <li>每月一次参数健壮性与组合体检报告</li>
+          <li>Everything in Starter</li>
+          <li>Custom multi-market ETF universe templates (US / Intl / Gold / Bonds)</li>
+          <li>Private Feishu / Telegram / Webhook report automation setup</li>
+          <li>Priority email support &amp; monthly parameter sensitivity reports</li>
         </ul>
-        <!-- 替换为你的 LemonSqueezy / Gumroad / 爱发电 Pro 订阅链接 -->
-        <a class="btn-secondary full-btn" href="https://YOUR_CHECKOUT_LINK_PRO">订阅 Pro ($29/月)</a>
+        <a class="btn-secondary full-btn" href="mailto:dgeling42@gmail.com?subject=GlobalStock%20Radar%20Pro%20Subscription">Subscribe Pro ($29/mo)</a>
       </div>
     </div>
   </section>
 
+  <div class="notice-box">
+    <strong>Software &amp; Educational Research Disclaimer:</strong> GlobalStock Radar is a quantitative data analytics and historical backtesting software tool provided strictly for informational and educational research purposes. We are not a registered investment advisor, broker-dealer, or financial planner. Nothing provided by our software or reports constitutes personalized financial, investment, legal, or tax advice, nor does our software execute trades or manage client funds. Historical backtests do not guarantee future results.
+  </div>
+
   <footer>
-    GlobalStock Radar · 仅供量化研究与家庭资产配置纪律参考，不构成个性化投资建议。投资有风险，入市需谨慎。
+    <div class="footer-links">
+      <a href="./terms.html">Terms of Service</a>
+      <a href="./privacy.html">Privacy Policy</a>
+      <a href="./refund.html">Refund Policy</a>
+      <a href="https://github.com/dgeling42-jpg/global-stock-radar">GitHub</a>
+      <a href="mailto:dgeling42@gmail.com">Support: dgeling42@gmail.com</a>
+    </div>
+    <div>© 2026 GlobalStock Radar · Independent Quantitative Analytics Software · Contact: dgeling42@gmail.com</div>
   </footer>
 </div>
 </body>

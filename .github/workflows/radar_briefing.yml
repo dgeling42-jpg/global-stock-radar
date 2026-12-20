@@ -61,7 +61,7 @@ jobs:
       - name: Assemble GitHub Pages site
         run: |
           mkdir -p _site
-          cp web/index.html _site/index.html
+          cp web/*.html _site/
           cp output/dashboard.html _site/dashboard.html
           cp output/latest_signal.json _site/latest_signal.json
           touch _site/.nojekyll
