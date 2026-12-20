@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "global-stock-radar"
+version = "1.0.0"
+description = "Self-hosted Global Multi-Asset ETF Dual-Momentum, Risk-Parity Backtester & Family Signal Radar"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "requests>=2.28",
+]
+
+[project.scripts]
+global-stock = "global_stock.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,35 @@
+{
+  "as_of_date": "2026-12-18",
+  "source": "demo_simulated",
+  "is_simulated": true,
+  "regime": "BALANCED",
+  "regime_zh": "攻守均衡模式",
+  "weights": {
+    "GLD": 0.3506,
+    "TLT": 0.316,
+    "SHY": 0.3333
+  },
+  "metrics": {
+    "global_dual_momentum": {
+      "cagr": 0.1376,
+      "max_drawdown": -0.2658,
+      "sharpe": 0.83,
+      "calmar": 0.52,
+      "monthly_win_rate": 0.6167
+    },
+    "risk_parity": {
+      "cagr": 0.0864,
+      "max_drawdown": -0.2122,
+      "sharpe": 0.61,
+      "calmar": 0.41,
+      "monthly_win_rate": 0.6083
+    },
+    "benchmark_60_40": {
+      "cagr": 0.0555,
+      "max_drawdown": -0.3112,
+      "sharpe": 0.34,
+      "calmar": 0.18,
+      "monthly_win_rate": 0.6083
+    }
+  }
+}
